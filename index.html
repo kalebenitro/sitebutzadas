@@ -543,13 +543,12 @@
   "use strict";
 
   /* ============================================================
-     🔗 CONFIGURAÇÃO DO WEBHOOK
+     🔗 CONFIGURAÇÃO DO WORKER (CLOUDFLARE)
      ------------------------------------------------------------
-     👇 SUBSTITUA AQUI PELA URL DO SEU WEBHOOK DO DISCORD
-     Exemplo:
-     const WEBHOOK_URL = 'https://discord.com/api/webhooks/123456789/AbCdEf...';
+     👇 COLE AQUI A URL DO SEU CLOUDFLARE WORKER
+     Exemplo: https://royal-recruit.seunome.workers.dev
      ============================================================ */
-  const WEBHOOK_URL = 'https://ptb.discord.com/api/webhooks/1580686749976367144/rpp4QRC14vhvtnGp4vk5KENGbusIetdvBZTteR69GGEGCiyRZgoKSGy-E9zkBNpzxFL1';
+  const API_URL = 'https://ptb.discord.com/api/webhooks/1580686749976367144/rpp4QRC14vhvtnGp4vk5KENGbusIetdvBZTteR69GGEGCiyRZgoKSGy-E9zkBNpzxFL1';
 
   /* ============================================================
      TELA DE CARREGAMENTO — 6 SEGUNDOS
@@ -745,8 +744,8 @@
     goTo(totalSteps);
     showReview();
 
-    if (!WEBHOOK_URL || !WEBHOOK_URL.startsWith('https://discord.com/api/webhooks/')) {
-      toast('Webhook não configurado. Edite WEBHOOK_URL no código.', 'error');
+    if (!API_URL || API_URL.includes('SEU_WORKER')) {
+      toast('Configure a URL do Worker no código.', 'error');
       return;
     }
 
@@ -756,15 +755,12 @@
 
     try {
       const embed = buildEmbed(collect());
-      const res = await fetch(WEBHOOK_URL, {
+      const res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          username: 'ROYAL SQUAD • Recrutamento',
-          embeds: [embed]
-        })
+        body: JSON.stringify({ embed })
       });
-      if (!res.ok) throw new Error('Discord recusou');
+      if (!res.ok) throw new Error('Worker recusou: ' + res.status);
       toast('Inscrição enviada com sucesso!', 'success');
       showPage('confirm');
     } catch (err) {

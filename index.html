@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROYAL SQUAD · RECRUTAMENTO OFICIAL</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root {
+    --red:#c41e1e; --red-dark:#8b0000; --black:#0a0a0c;
+    --white:#f0f0f5; --gray:#b0b0b8;
+    --glass:rgba(20,20,25,0.65);
+  }
+  body {
+    background:var(--black); color:var(--white);
+    font-family:'Inter',sans-serif; min-height:100vh; overflow-x:hidden;
+    background-image:radial-gradient(circle at 30% 10%,rgba(139,0,0,0.15),transparent 40%),
+                     radial-gradient(circle at 80% 70%,rgba(200,20,20,0.08),transparent 50%);
+  }
+
+  /* ========== TELA DE CARREGAMENTO (6 SEGUNDOS) ========== */
+  #loader {
+    position:fixed; inset:0; z-index:99999;
+    background:var(--black);
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    gap:1.5rem;
+    transition:opacity .8s ease, visibility .8s ease;
+  }
+  #loader.hide { opacity:0; visibility:hidden; pointer-events:none; }
+  #loader .loader-shield {
+    font-size:5rem; color:var(--red);
+    filter:drop-shadow(0 0 40px rgba(200,30,30,.9));
+    animation:pulse 2s infinite alternate;
+  }
+  @keyframes pulse {
+    0% { filter:drop-shadow(0 0 20px rgba(200,30,30,.5)); transform:scale(1); }
+    100% { filter:drop-shadow(0 0 60px rgba(200,30,30,1)); transform:scale(1.05); }
+  }
+  #loader h1 {
+    font-size:2rem; font-weight:900; letter-spacing:6px;
+    background:linear-gradient(to bottom,#fff,#c0c0c8);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  #loader .loader-sub {
+    color:var(--red); font-weight:700; letter-spacing:4px;
+    font-size:.85rem; text-shadow:0 0 15px rgba(200,30,30,.6);
+  }
+  #loader .loader-bar-bg {
+    width:280px; height:6px; background:#222228;
+    border-radius:20px; overflow:hidden; margin-top:.5rem;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.8);
+  }
+  #loader .loader-bar-fill {
+    height:100%; width:0%;
+    background:linear-gradient(90deg,var(--red-dark),var(--red),#ff5555);
+    border-radius:20px;
+    box-shadow:0 0 20px rgba(200,30,30,.8);
+    transition:width .1s linear;
+  }
+  #loader .loader-pct { color:var(--gray); font-size:.8rem; letter-spacing:2px; margin-top:.5rem; }
+  #loader .loader-spinner {
+    width:22px; height:22px; border:2px solid rgba(200,30,30,.2);
+    border-top-color:var(--red); border-radius:50%;
+    animation:spin 1s infinite linear; margin-top:.5rem;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* ========== NAVEGAÇÃO ========== */
+  .navbar {
+    display:flex; align-items:center; justify-content:space-between;
+    max-width:1100px; margin:0 auto; padding:1.5rem 1rem 0;
+    flex-wrap:wrap; gap:1rem;
+  }
+  .logo-area { display:flex; align-items:center; gap:.75rem; }
+  .logo-icon { font-size:2rem; color:var(--red); filter:drop-shadow(0 0 8px rgba(200,30,30,.7)); }
+  .logo-text {
+    font-weight:900; font-size:1.5rem; letter-spacing:2px;
+    background:linear-gradient(135deg,#fff 30%,#e0a0a0 80%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .logo-text span { color:var(--red); -webkit-text-fill-color:var(--red); }
+  .nav-links { display:flex; gap:2rem; font-weight:600; font-size:.95rem; }
+  .nav-links a {
+    color:var(--gray); text-decoration:none; transition:all .25s;
+    border-bottom:2px solid transparent; padding-bottom:4px; cursor:pointer;
+  }
+  .nav-links a:hover { color:var(--white); border-bottom-color:var(--red); }
+
+  /* ========== PÁGINAS ========== */
+  .page { display:none; animation:fadePage .45s ease; }
+  .page.active { display:block; }
+  @keyframes fadePage { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  .container { max-width:850px; margin:0 auto; padding:1rem; }
+
+  /* ========== HOME ========== */
+  .hero {
+    display:flex; flex-direction:column; align-items:center;
+    text-align:center; margin:2rem 0 3rem; padding:0 1rem;
+  }
+  .hero-shield {
+    font-size:4.5rem; color:var(--red);
+    filter:drop-shadow(0 0 40px rgba(200,30,30,.9));
+    animation:pulse 3s infinite alternate; margin-bottom:1rem;
+  }
+  .hero h1 {
+    font-size:clamp(2.2rem,8vw,4rem); font-weight:900; letter-spacing:4px;
+    line-height:1.1; text-transform:uppercase;
+    background:linear-gradient(to bottom,#fff,#c0c0c8);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    margin-bottom:.5rem;
+  }
+  .hero .subhead {
+    font-weight:700; color:var(--red); letter-spacing:4px;
+    font-size:clamp(.8rem,3vw,1.2rem); margin-bottom:1.5rem;
+    text-shadow:0 0 15px rgba(200,30,30,.6);
+  }
+  .hero p { max-width:700px; color:var(--gray); font-size:1.1rem; margin-bottom:2rem; }
+  .btn-group { display:flex; flex-wrap:wrap; gap:1.2rem; justify-content:center; margin-bottom:2.5rem; }
+  .btn {
+    background:transparent; border:2px solid var(--red); color:var(--white);
+    padding:.9rem 2.2rem; font-weight:700; font-size:1rem; letter-spacing:1.5px;
+    border-radius:50px; cursor:pointer; transition:all .25s;
+    display:inline-flex; align-items:center; gap:.6rem;
+    background:rgba(20,20,25,0.5); backdrop-filter:blur(5px); font-family:inherit;
+  }
+  .btn:hover {
+    background:rgba(200,30,30,0.2);
+    box-shadow:0 0 25px rgba(200,30,30,0.7);
+    transform:scale(1.03); border-color:#e03a3a;
+  }
+  .btn-primary { background:var(--red-dark); border-color:var(--red); }
+  .btn-primary:hover { background:var(--red); box-shadow:0 0 35px rgba(200,30,30,.9); }
+  .btn i { font-size:1.1rem; }
+  .info-card {
+    max-width:700px; margin:1rem auto 0;
+    background:var(--glass); backdrop-filter:blur(12px);
+    border:1px solid rgba(180,30,30,.25); border-radius:28px;
+    padding:1.8rem 2rem; box-shadow:0 20px 40px rgba(0,0,0,.8);
+    text-align:left;
+  }
+  .info-card h3 {
+    font-size:1.3rem; margin-bottom:.8rem; display:flex;
+    align-items:center; gap:.6rem; color:var(--red);
+  }
+  .info-card p { color:var(--gray); font-size:.98rem; line-height:1.6; }
+  .info-card ul { list-style:none; margin-top:1rem; }
+  .info-card li {
+    display:flex; align-items:center; gap:.7rem;
+    padding:.3rem 0; color:var(--gray); font-size:.95rem;
+  }
+  .info-card li i { color:var(--red); width:18px; }
+
+  /* ========== EQUIPE ========== */
+  .team-grid { display:flex; flex-wrap:wrap; gap:1.5rem; justify-content:center; margin:2rem 0; }
+  .team-member {
+    background:var(--glass); backdrop-filter:blur(10px);
+    border:1px solid rgba(180,30,30,.25); border-radius:20px;
+    padding:2rem 1.5rem; width:200px; text-align:center;
+    box-shadow:0 20px 40px rgba(0,0,0,.8);
+  }
+  .team-member i { font-size:2.5rem; color:var(--red); margin-bottom:.8rem; }
+  .team-member h3 { font-size:1rem; letter-spacing:1px; margin-bottom:.3rem; }
+  .team-member p { color:var(--gray); font-size:.85rem; }
+
+  /* ========== FORMULÁRIO ========== */
+  .card {
+    background:var(--glass); backdrop-filter:blur(14px);
+    border:1px solid rgba(180,30,30,.25); border-radius:28px;
+    padding:2rem; box-shadow:0 20px 40px rgba(0,0,0,.8);
+    margin-bottom:2rem;
+  }
+  .progress-bg { height:10px; background:#222228; border-radius:20px; overflow:hidden; }
+  .progress-fill {
+    height:100%; width:20%;
+    background:linear-gradient(90deg,var(--red-dark),var(--red),#ff5555);
+    border-radius:20px; transition:width .4s;
+  }
+  .progress-text { display:flex; justify-content:space-between; margin-top:.5rem; font-size:.85rem; color:var(--gray); }
+  .form-step { display:none; }
+  .form-step.active { display:block; animation:fade .3s; }
+  @keyframes fade { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+  .form-step h2 { font-size:1.5rem; margin-bottom:1.5rem; display:flex; gap:.6rem; align-items:center; }
+  .form-step h2 i { color:var(--red); }
+  .field { margin-bottom:1.3rem; }
+  .field label { display:block; margin-bottom:.4rem; font-weight:600; font-size:.9rem; color:#ddd; }
+  .field label .req { color:var(--red); }
+  .field input,.field textarea {
+    width:100%; padding:.9rem 1rem; background:rgba(15,15,20,.8);
+    border:1.5px solid #2a2a33; border-radius:14px; color:var(--white);
+    font-family:inherit; font-size:1rem; transition:all .2s;
+  }
+  .field input:focus,.field textarea:focus {
+    outline:none; border-color:var(--red);
+    box-shadow:0 0 0 3px rgba(200,30,30,.25);
+  }
+  .field textarea { min-height:90px; resize:vertical; }
+  .field.error input,.field.error textarea { border-color:#ff3b3b; }
+  .field .err { color:#ff6b6b; font-size:.8rem; margin-top:.3rem; display:none; }
+  .field.error .err { display:block; }
+  .nav { display:flex; gap:1rem; margin-top:2rem; }
+  .btn-back { background:#1c1c24; color:#fff; border:1px solid #33333d; }
+  .btn-back:hover:not(:disabled) { background:#2a2a34; border-color:var(--red); }
+  .btn-next,.btn-submit {
+    background:var(--red-dark); color:#fff; border:1px solid var(--red);
+    box-shadow:0 0 15px rgba(200,30,30,.4);
+  }
+  .btn-next:hover,.btn-submit:hover:not(:disabled) { background:var(--red); box-shadow:0 0 30px rgba(200,30,30,.8); }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+  .btn-submit { width:100%; justify-content:center; }
+  .hidden { display:none !important; }
+  .review-block {
+    background:rgba(10,10,15,.6); border-left:4px solid var(--red);
+    border-radius:14px; padding:1rem 1.2rem; margin-bottom:1rem;
+  }
+  .review-block h4 { color:var(--red); margin-bottom:.5rem; font-size:.9rem; }
+  .review-block p { font-size:.85rem; color:var(--gray); margin-bottom:.25rem; word-break:break-word; }
+
+  /* ========== CONFIRMAÇÃO ========== */
+  .confirm { text-align:center; padding:3rem 2rem; }
+  .confirm i { font-size:4rem; color:#2ecc71; filter:drop-shadow(0 0 20px rgba(46,204,113,.6)); }
+  .confirm h2 { font-size:2rem; margin:1rem 0; letter-spacing:2px; }
+  .confirm p { color:var(--gray); margin-bottom:.8rem; }
+
+  /* ========== AVISOS ========== */
+  .rules-section {
+    max-width:800px; margin:2rem auto;
+    background:var(--glass); backdrop-filter:blur(10px);
+    border:1px solid rgba(180,30,30,.25); border-radius:28px;
+    padding:2rem; box-shadow:0 20px 40px rgba(0,0,0,.8);
+  }
+  .rules-section h2 {
+    display:flex; align-items:center; gap:.8rem;
+    font-size:1.6rem; margin-bottom:1.5rem; color:var(--red);
+  }
+  .rules-list { list-style:none; }
+  .rules-list li {
+    display:flex; align-items:flex-start; gap:.9rem;
+    padding:.7rem 0; color:#ccc; font-size:.98rem;
+    border-bottom:1px solid rgba(255,255,255,.03);
+  }
+  .rules-list li i { color:var(--red); margin-top:4px; }
+
+  /* ========== FRASE FINAL ========== */
+  .final-quote {
+    text-align:center; margin:3rem 0 2rem;
+    font-size:clamp(1.2rem,4vw,2rem); font-weight:900;
+    letter-spacing:3px; color:#fff;
+    text-shadow:0 0 20px rgba(200,30,30,.5);
+    padding:1.5rem;
+    border-top:1px solid rgba(200,30,30,.3);
+    border-bottom:1px solid rgba(200,30,30,.3);
+    background:linear-gradient(90deg,transparent,rgba(200,30,30,.1),transparent);
+  }
+
+  /* ========== RODAPÉ ========== */
+  footer {
+    text-align:center; padding:2rem; color:#5a5a66;
+    font-size:.85rem; letter-spacing:1px;
+    border-top:1px solid rgba(200,30,30,.15);
+    margin-top:2rem;
+  }
+  footer span { color:var(--red); font-weight:700; }
+
+  /* ========== TOAST ========== */
+  .toast {
+    position:fixed; bottom:24px; right:24px;
+    background:rgba(20,20,25,.95); border:1px solid var(--red);
+    border-radius:16px; padding:.9rem 1.5rem; font-weight:600;
+    box-shadow:0 10px 40px rgba(0,0,0,.8); z-index:9999;
+    transform:translateY(100px); opacity:0; transition:all .35s;
+    display:flex; gap:.6rem; align-items:center;
+  }
+  .toast.show { transform:translateY(0); opacity:1; }
+  .toast.ok i { color:#2ecc71; } .toast.bad i { color:#ff4d4d; }
+
+  /* ========== RESPONSIVO ========== */
+  @media(max-width:700px) {
+    .navbar { flex-direction:column; align-items:stretch; padding-top:1rem; }
+    .nav-links { justify-content:center; gap:1.2rem; font-size:.85rem; }
+    .btn-group { flex-direction:column; width:100%; }
+    .btn { justify-content:center; width:100%; }
+    .nav { flex-direction:column-reverse; }
+    .btn-back, .btn-next { justify-content:center; width:100%; }
+    .card, .info-card, .rules-section { padding:1.3rem; }
+    .toast { left:16px; right:16px; bottom:16px; }
+    #loader h1 { font-size:1.5rem; letter-spacing:4px; }
+    #loader .loader-shield { font-size:3.5rem; }
+    #loader .loader-bar-bg { width:220px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== TELA DE CARREGAMENTO (6 SEGUNDOS) ========== -->
+<div id="loader">
+  <i class="fas fa-shield-halved loader-shield"></i>
+  <h1>ROYAL SQUAD</h1>
+  <div class="loader-sub">CARREGANDO SISTEMA...</div>
+  <div class="loader-bar-bg">
+    <div class="loader-bar-fill" id="loaderFill"></div>
+  </div>
+  <div class="loader-pct" id="loaderPct">0%</div>
+  <div class="loader-spinner"></div>
+</div>
+
+<!-- ========== NAVEGAÇÃO ========== -->
+<header class="navbar">
+  <div class="logo-area">
+    <i class="fas fa-shield-halved logo-icon"></i>
+    <div class="logo-text">ROYAL<span>SQUAD</span></div>
+  </div>
+  <nav class="nav-links">
+    <a id="navHome">INÍCIO</a>
+    <a id="navTeam">EQUIPE</a>
+    <a id="navRecruit">RECRUTAMENTO</a>
+  </nav>
+</header>
+
+<!-- ========== PÁGINA INICIAL ========== -->
+<section id="homePage" class="page active">
+  <div class="container">
+    <div class="hero">
+      <i class="fas fa-shield-halved hero-shield"></i>
+      <h1>ROYAL SQUAD</h1>
+      <div class="subhead">RECRUTAMENTO OFICIAL — BUTZADA</div>
+      <p>Seja bem-vindo ao recrutamento oficial da ROYAL! Estamos procurando pessoas responsáveis, ativas e comprometidas para fazer parte da nossa equipe.</p>
+      <div class="btn-group">
+        <button class="btn btn-primary" id="startRecruitBtn"><i class="fas fa-chevron-right"></i> INICIAR RECRUTAMENTO</button>
+        <button class="btn" id="teamBtn"><i class="fas fa-users"></i> CONHECER A EQUIPE</button>
+      </div>
+      <div class="info-card">
+        <h3><i class="fas fa-circle-info"></i> PROCESSO SELETIVO</h3>
+        <p>Todas as inscrições serão analisadas pela administração da ROYAL SQUAD. O processo é rigoroso e busca os melhores talentos para representar a BUTZADA.</p>
+        <ul>
+          <li><i class="fas fa-check-circle"></i> Análise completa de cada resposta</li>
+          <li><i class="fas fa-clock"></i> Retorno em até 7 dias úteis</li>
+          <li><i class="fas fa-user-shield"></i> Confidencialidade garantida</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== PÁGINA EQUIPE ========== -->
+<section id="teamPage" class="page">
+  <div class="container">
+    <h2 style="text-align:center; margin:2rem 0; font-size:2rem; letter-spacing:2px;">🛡️ NOSSA EQUIPE</h2>
+    <div class="team-grid">
+      <div class="team-member"><i class="fas fa-crown"></i><h3>ROYAL LEADER</h3><p>Comando geral</p></div>
+      <div class="team-member"><i class="fas fa-user-tie"></i><h3>ADMIN</h3><p>Gestão e recrutamento</p></div>
+      <div class="team-member"><i class="fas fa-gavel"></i><h3>MODERADOR</h3><p>Disciplina e regras</p></div>
+      <div class="team-member"><i class="fas fa-headset"></i><h3>SUPORTE</h3><p>Atendimento e denúncias</p></div>
+    </div>
+    <div style="text-align:center; margin-top:2rem;">
+      <button class="btn" id="backHomeFromTeam"><i class="fas fa-arrow-left"></i> VOLTAR</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== PÁGINA RECRUTAMENTO ========== -->
+<section id="recruitPage" class="page">
+  <div class="container">
+    <div class="card" id="formCard">
+      <div class="progress-bg"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-text"><span>PROGRESSO</span><span id="progressPct">20%</span></div>
+
+      <form id="form" novalidate style="margin-top:1.5rem;">
+        <!-- ETAPA 1 -->
+        <div class="form-step active" data-step="1">
+          <h2><i class="fas fa-id-card"></i> INFORMAÇÕES PESSOAIS</h2>
+          <div class="field" id="f-nome">
+            <label>1. Qual é o seu nome? <span class="req">*</span></label>
+            <input type="text" id="nome" required placeholder="Seu nome">
+            <div class="err">Obrigatório.</div>
+          </div>
+          <div class="field" id="f-idade">
+            <label>2. Qual é a sua idade? <span class="req">*</span></label>
+            <input type="number" id="idade" min="10" max="100" required placeholder="Ex: 18">
+            <div class="err">Idade válida (10-100).</div>
+          </div>
+          <div class="field" id="f-discord">
+            <label>3. Qual é o seu ID no Discord? <span class="req">*</span></label>
+            <input type="text" id="discord" required placeholder="usuario#0000">
+            <div class="err">Obrigatório.</div>
+          </div>
+          <div class="field" id="f-nick">
+            <label>4. Qual é o seu nickname nos jogos? <span class="req">*</span></label>
+            <input type="text" id="nick" required placeholder="Nickname">
+            <div class="err">Obrigatório.</div>
+          </div>
+        </div>
+
+        <!-- ETAPA 2 -->
+        <div class="form-step" data-step="2">
+          <h2><i class="fas fa-briefcase"></i> EXPERIÊNCIA</h2>
+          <div class="field" id="f-exp">
+            <label>5. Já fez parte de alguma Staff? Qual? <span class="req">*</span></label>
+            <textarea id="exp" required></textarea>
+            <div class="err">Obrigatório.</div>
+          </div>
+          <div class="field" id="f-motivacao">
+            <label>6. Por que deseja entrar na Staff? <span class="req">*</span></label>
+            <textarea id="motivacao" required></textarea>
+            <div class="err">Obrigatório.</div>
+          </div>
+          <div class="field" id="f-qualidades">
+            <label>7. Suas principais qualidades? <span class="req">*</span></label>
+            <textarea id="qualidades" required></textarea>
+            <div class="err">Obrigatório.</div>
+          </div>
+          <div class="field" id="f-equipe">
+            <label>8. Sabe trabalhar em equipe? <span class="req">*</span></label>
+            <textarea id="equipe" required></textarea>
+            <div class="err">Obrigatório.</div>
+          </div>
+          <div class="field" id="f-amigo">
+            <label>9. Amigo desrespeitando regras? <span class="req">*</span></label>
+            <textarea id="amigo" required></textarea>
+            <div class="err">Obrigatório.</div>
+          </div>
+          <div class="field" id="f-discussao">
+            <label>10. Discussão entre dois membros? <span class="req">*</span></label>
+            <textarea id="discussao" required></textarea>
+            <div class="err">Obrigatório.</div>
+          </div>
+        </div>
+
+        <!-- ETAPA 3 -->
+        <div class="form-step" data-step="3">
+          <h2><i class="fas fa-clock"></i> DISPONIBILIDADE</h2>
+          <div class="field" id="f-horas">
+            <label>11. Horas por dia ativo? <span class="req">*</span></label>
+            <input type="text" id="horas" required placeholder="Ex: 4 horas">
+            <div class="err">Obrigatório.</div>
+          </div>
+          <div class="field" id="f-horarios">
+            <label>12. Horários disponíveis? <span class="req">*</span></label>
+            <input type="text" id="horarios" required placeholder="Ex: 18h-23h">
+            <div class="err">Obrigatório.</div>
+          </div>
+          <div class="field" id="f-eventos">
+            <label>13. Participa de reuniões/eventos? <span class="req">*</span></label>
+            <textarea id="eventos" required></textarea>
+            <div class="err">Obrigatório.</div>
+          </div>
+        </div>
+
+        <!-- ETAPA 4 -->
+        <div class="form-step" data-step="4">
+          <h2><i class="fas fa-shield"></i> SITUAÇÕES</h2>
+          <div class="field" id="f-confundir">
+            <label>14. Membro causando confusão? <span class="req">*</span></label>
+            <textarea id="confundir" required></textarea>
+            <div class="err">Obrigatório.</div>
+          </div>
+          <div class="field" id="f-abuso">
+            <label>15. Staff abusando da autoridade? <span class="req">*</span></label>
+            <textarea id="abuso" required></textarea>
+            <div class="err">Obrigatório.</div>
+          </div>
+          <div class="field" id="f-denuncias">
+            <label>16. Como lida com denúncias? <span class="req">*</span></label>
+            <textarea id="denuncias" required></textarea>
+            <div class="err">Obrigatório.</div>
+          </div>
+          <div class="field" id="f-ordens">
+            <label>17. Segue ordens da administração? <span class="req">*</span></label>
+            <textarea id="ordens" required></textarea>
+            <div class="err">Obrigatório.</div>
+          </div>
+        </div>
+
+        <!-- ETAPA 5 -->
+        <div class="form-step" data-step="5">
+          <h2><i class="fas fa-crown"></i> FINALIZAÇÃO</h2>
+          <div class="field" id="f-escolher">
+            <label>18. Por que devemos te escolher? <span class="req">*</span></label>
+            <textarea id="escolher" required></textarea>
+            <div class="err">Obrigatório.</div>
+          </div>
+          <div class="field" id="f-compromissos">
+            <label>19. Compromissos que atrapalham? <span class="req">*</span></label>
+            <textarea id="compromissos" required></textarea>
+            <div class="err">Obrigatório.</div>
+          </div>
+          <div class="field" id="f-obs">
+            <label>20. Observações (opcional)</label>
+            <textarea id="obs"></textarea>
+          </div>
+        </div>
+
+        <div class="nav">
+          <button type="button" class="btn btn-back" id="prev" disabled><i class="fas fa-arrow-left"></i> VOLTAR</button>
+          <button type="button" class="btn btn-next" id="next">CONTINUAR <i class="fas fa-arrow-right"></i></button>
+          <button type="submit" class="btn btn-submit hidden" id="submit">ENVIAR INSCRIÇÃO <i class="fas fa-paper-plane"></i></button>
+        </div>
+      </form>
+
+      <div id="review" class="hidden" style="margin-top:1.5rem;"></div>
+    </div>
+
+    <!-- AVISOS -->
+    <div class="rules-section">
+      <h2><i class="fas fa-triangle-exclamation"></i> AVISOS IMPORTANTES</h2>
+      <ul class="rules-list">
+        <li><i class="fas fa-check"></i> Responda todas as perguntas com sinceridade.</li>
+        <li><i class="fas fa-check"></i> Tenha responsabilidade e comprometimento.</li>
+        <li><i class="fas fa-check"></i> Evite brincadeiras durante o recrutamento.</li>
+        <li><i class="fas fa-check"></i> Mentiras nas respostas poderão resultar em desclassificação.</li>
+        <li><i class="fas fa-check"></i> A administração da BUTZADA avaliará todas as inscrições.</li>
+      </ul>
+    </div>
+
+    <div class="final-quote">
+      ROYAL SQUAD — MAIS QUE UMA COMUNIDADE, UMA FAMÍLIA.
+    </div>
+  </div>
+</section>
+
+<!-- ========== PÁGINA CONFIRMAÇÃO ========== -->
+<section id="confirmPage" class="page">
+  <div class="container">
+    <div class="card confirm">
+      <i class="fas fa-circle-check"></i>
+      <h2>🛡️ INSCRIÇÃO ENVIADA!</h2>
+      <p>Parabéns! Sua inscrição foi encaminhada com sucesso para a administração da ROYAL SQUAD.</p>
+      <p>Agora basta aguardar a avaliação da equipe responsável pelo recrutamento.</p>
+      <p>Agradecemos pelo interesse em fazer parte da BUTZADA!</p>
+      <button class="btn btn-next" style="margin-top:1.5rem; justify-content:center;" id="backHomeFromConfirm"><i class="fas fa-home"></i> VOLTAR AO INÍCIO</button>
+    </div>
+  </div>
+</section>
+
+<footer><span>ROYAL SQUAD</span> • SISTEMA OFICIAL DE RECRUTAMENTO</footer>
+
+<div class="toast" id="toast"><i class="fas fa-info-circle"></i><span id="toastMsg"></span></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     🔗 CONFIGURAÇÃO DO WEBHOOK
+     ------------------------------------------------------------
+     👇 SUBSTITUA AQUI PELA URL DO SEU WEBHOOK DO DISCORD
+     Exemplo:
+     const WEBHOOK_URL = 'https://discord.com/api/webhooks/123456789/AbCdEf...';
+     ============================================================ */
+  const WEBHOOK_URL = 'https://discord.com/api/webhooks/https://ptb.discord.com/api/webhooks/1580686749976367144/rpp4QRC14vhvtnGp4vk5KENGbusIetdvBZTteR69GGEGCiyRZgoKSGy-E9zkBNpzxFL1I';
+
+  /* ============================================================
+     TELA DE CARREGAMENTO — 6 SEGUNDOS
+     ============================================================ */
+  const LOADER_DURATION = 6000;
+  const loader = document.getElementById('loader');
+  const loaderFill = document.getElementById('loaderFill');
+  const loaderPct = document.getElementById('loaderPct');
+  const loaderStart = performance.now();
+
+  function animateLoader(now) {
+    const elapsed = now - loaderStart;
+    const progress = Math.min(elapsed / LOADER_DURATION, 1);
+    const pct = Math.floor(progress * 100);
+    loaderFill.style.width = pct + '%';
+    loaderPct.textContent = pct + '%';
+    if (progress < 1) {
+      requestAnimationFrame(animateLoader);
+    } else {
+      loader.classList.add('hide');
+      setTimeout(() => loader.remove(), 900);
+    }
+  }
+  window.addEventListener('load', () => requestAnimationFrame(animateLoader));
+
+  /* ============================================================
+     NAVEGAÇÃO ENTRE PÁGINAS
+     ============================================================ */
+  const pages = {
+    home: document.getElementById('homePage'),
+    team: document.getElementById('teamPage'),
+    recruit: document.getElementById('recruitPage'),
+    confirm: document.getElementById('confirmPage')
+  };
+
+  function showPage(name) {
+    Object.values(pages).forEach(p => p.classList.remove('active'));
+    pages[name].classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.getElementById('navHome').addEventListener('click', () => showPage('home'));
+  document.getElementById('navTeam').addEventListener('click', () => showPage('team'));
+  document.getElementById('navRecruit').addEventListener('click', () => showPage('recruit'));
+  document.getElementById('startRecruitBtn').addEventListener('click', () => showPage('recruit'));
+  document.getElementById('teamBtn').addEventListener('click', () => showPage('team'));
+  document.getElementById('backHomeFromTeam').addEventListener('click', () => showPage('home'));
+  document.getElementById('backHomeFromConfirm').addEventListener('click', () => showPage('home'));
+
+  /* ============================================================
+     FORMULÁRIO
+     ============================================================ */
+  const totalSteps = 5;
+  let step = 1;
+  let sending = false;
+
+  const $ = id => document.getElementById(id);
+  const fill = $('progressFill'), pct = $('progressPct');
+  const prev = $('prev'), next = $('next'), submit = $('submit');
+  const form = $('form'), review = $('review');
+  const formCard = $('formCard');
+  const steps = document.querySelectorAll('.form-step');
+
+  function toast(msg, type='info') {
+    const t = $('toast');
+    $('toastMsg').textContent = msg;
+    t.className = 'toast show ' + (type === 'success' ? 'ok' : type === 'error' ? 'bad' : '');
+    t.querySelector('i').className = type === 'success' ? 'fas fa-check-circle' : type === 'error' ? 'fas fa-exclamation-circle' : 'fas fa-info-circle';
+    clearTimeout(t._t);
+    t._t = setTimeout(() => t.classList.remove('show'), 4000);
+  }
+
+  function updateProgress() {
+    const p = Math.round((step / totalSteps) * 100);
+    fill.style.width = p + '%';
+    pct.textContent = p + '%';
+    prev.disabled = step === 1;
+    if (step === totalSteps) {
+      next.classList.add('hidden');
+      submit.classList.remove('hidden');
+    } else {
+      next.classList.remove('hidden');
+      submit.classList.add('hidden');
+    }
+  }
+
+  function goTo(s) {
+    if (s < 1 || s > totalSteps) return;
+    step = s;
+    steps.forEach(el => el.classList.toggle('active', +el.dataset.step === step));
+    updateProgress();
+    review.classList.add('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function validate() {
+    const active = document.querySelector('.form-step.active');
+    let ok = true;
+    active.querySelectorAll('input,textarea').forEach(el => {
+      const field = el.closest('.field');
+      const isReq = el.hasAttribute('required');
+      const val = el.value.trim();
+      let bad = false;
+      if (isReq && !val) bad = true;
+      if (el.type === 'number' && isReq) {
+        const n = parseInt(val);
+        if (isNaN(n) || n < 10 || n > 100) bad = true;
+      }
+      field.classList.toggle('error', bad);
+      if (bad) ok = false;
+    });
+    return ok;
+  }
+
+  function collect() {
+    return {
+      nome:$('nome').value.trim(), idade:$('idade').value.trim(),
+      discord:$('discord').value.trim(), nick:$('nick').value.trim(),
+      exp:$('exp').value.trim(), motivacao:$('motivacao').value.trim(),
+      qualidades:$('qualidades').value.trim(), equipe:$('equipe').value.trim(),
+      amigo:$('amigo').value.trim(), discussao:$('discussao').value.trim(),
+      horas:$('horas').value.trim(), horarios:$('horarios').value.trim(),
+      eventos:$('eventos').value.trim(), confundir:$('confundir').value.trim(),
+      abuso:$('abuso').value.trim(), denuncias:$('denuncias').value.trim(),
+      ordens:$('ordens').value.trim(), escolher:$('escolher').value.trim(),
+      compromissos:$('compromissos').value.trim(), obs:$('obs').value.trim()
+    };
+  }
+
+  function buildEmbed(d) {
+    return {
+      title: '🛡️ NOVA INSCRIÇÃO — ROYAL SQUAD',
+      color: 0xc41e1e,
+      fields: [
+        { name:'📋 INFORMAÇÕES PESSOAIS', value:`**Nome:** ${d.nome}\n**Idade:** ${d.idade}\n**ID Discord:** ${d.discord}\n**Nickname:** ${d.nick}`, inline:false },
+        { name:'⚔️ EXPERIÊNCIA E COMPROMETIMENTO', value:`**Experiência:** ${d.exp}\n**Motivação:** ${d.motivacao}\n**Qualidades:** ${d.qualidades}\n**Trabalho em equipe:** ${d.equipe}\n**Amigo desrespeitando regras:** ${d.amigo}\n**Discussão entre membros:** ${d.discussao}`, inline:false },
+        { name:'⏰ DISPONIBILIDADE', value:`**Horas:** ${d.horas}\n**Horários:** ${d.horarios}\n**Eventos:** ${d.eventos}`, inline:false },
+        { name:'🛡️ SITUAÇÕES E RESPONSABILIDADE', value:`**Membro causando confusão:** ${d.confundir}\n**Abuso de autoridade:** ${d.abuso}\n**Denúncias:** ${d.denuncias}\n**Seguir ordens:** ${d.ordens}`, inline:false },
+        { name:'👑 FINALIZAÇÃO', value:`**Por que escolher:** ${d.escolher}\n**Compromissos:** ${d.compromissos}\n**Observações:** ${d.obs || 'Nenhuma'}`, inline:false }
+      ],
+      footer: { text: 'ROYAL SQUAD • SISTEMA OFICIAL DE RECRUTAMENTO' },
+      timestamp: new Date().toISOString()
+    };
+  }
+
+  function showReview() {
+    const d = collect();
+    let html = '<h3 style="color:var(--red);margin-bottom:1rem;">📋 REVISÃO DAS RESPOSTAS</h3>';
+    html += `<div class="review-block"><h4>INFORMAÇÕES PESSOAIS</h4>
+      <p>Nome: ${d.nome}</p><p>Idade: ${d.idade}</p>
+      <p>Discord: ${d.discord}</p><p>Nickname: ${d.nick}</p></div>`;
+    html += `<div class="review-block"><h4>EXPERIÊNCIA</h4>
+      <p>Experiência: ${d.exp}</p><p>Motivação: ${d.motivacao}</p>
+      <p>Qualidades: ${d.qualidades}</p><p>Equipe: ${d.equipe}</p>
+      <p>Amigo nas regras: ${d.amigo}</p><p>Discussão: ${d.discussao}</p></div>`;
+    html += `<div class="review-block"><h4>DISPONIBILIDADE</h4>
+      <p>Horas: ${d.horas}</p><p>Horários: ${d.horarios}</p>
+      <p>Eventos: ${d.eventos}</p></div>`;
+    html += `<div class="review-block"><h4>SITUAÇÕES</h4>
+      <p>Confusão: ${d.confundir}</p><p>Abuso: ${d.abuso}</p>
+      <p>Denúncias: ${d.denuncias}</p><p>Ordens: ${d.ordens}</p></div>`;
+    html += `<div class="review-block"><h4>FINALIZAÇÃO</h4>
+      <p>Por que escolher: ${d.escolher}</p>
+      <p>Compromissos: ${d.compromissos}</p>
+      <p>Observações: ${d.obs || '—'}</p></div>`;
+    review.innerHTML = html;
+    review.classList.remove('hidden');
+    review.scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+  next.addEventListener('click', () => {
+    if (!validate()) { toast('Preencha os campos obrigatórios.', 'error'); return; }
+    if (step < totalSteps) {
+      goTo(step + 1);
+      if (step === totalSteps) showReview();
+    }
+  });
+
+  prev.addEventListener('click', () => { if (step > 1) goTo(step - 1); });
+
+  form.querySelectorAll('input,textarea').forEach(el => {
+    el.addEventListener('input', () => el.closest('.field').classList.remove('error'));
+  });
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (sending) { toast('Aguarde, já está enviando...', 'info'); return; }
+
+    for (let i = 1; i <= totalSteps; i++) {
+      goTo(i);
+      if (!validate()) { toast('Existem campos inválidos.', 'error'); goTo(1); return; }
+    }
+    goTo(totalSteps);
+    showReview();
+
+    if (!WEBHOOK_URL || !WEBHOOK_URL.startsWith('https://discord.com/api/webhooks/')) {
+      toast('Webhook não configurado. Edite WEBHOOK_URL no código.', 'error');
+      return;
+    }
+
+    sending = true;
+    submit.disabled = true;
+    submit.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ENVIANDO...';
+
+    try {
+      const embed = buildEmbed(collect());
+      const res = await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: 'ROYAL SQUAD • Recrutamento',
+          embeds: [embed]
+        })
+      });
+      if (!res.ok) throw new Error('Discord recusou');
+      toast('Inscrição enviada com sucesso!', 'success');
+      showPage('confirm');
+    } catch (err) {
+      console.error(err);
+      toast('Erro ao enviar. Tente novamente.', 'error');
+      sending = false;
+      submit.disabled = false;
+      submit.innerHTML = 'ENVIAR INSCRIÇÃO <i class="fas fa-paper-plane"></i>';
+    }
+  });
+
+  goTo(1);
+})();
+</script>
+</body>
+</html>
